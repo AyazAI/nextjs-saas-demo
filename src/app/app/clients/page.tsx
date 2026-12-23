@@ -3,6 +3,8 @@ import { Flash } from "@/components/flash";
 import { requireWorkspace } from "@/lib/context";
 import { listClients } from "@/server/clients";
 
+export const metadata = { title: "Clients" };
+
 export default async function ClientsPage({
   searchParams,
 }: {
@@ -48,40 +50,42 @@ export default async function ClientsPage({
       ) : (
         <p>Members can view clients. Owners and admins can add them.</p>
       )}
-      <table className="table">
-        <thead>
-          <tr>
-            <th>Name</th>
-            <th>Company</th>
-            <th>Email</th>
-            <th></th>
-          </tr>
-        </thead>
-        <tbody>
-          {clients.length === 0 ? (
+      <div className="table-scroll" role="region" aria-label="Clients table" tabIndex={0}>
+        <table className="table">
+          <thead>
             <tr>
-              <td colSpan={4}>No clients yet.</td>
+              <th>Name</th>
+              <th>Company</th>
+              <th>Email</th>
+              <th>Actions</th>
             </tr>
-          ) : null}
-          {clients.map((client) => (
-            <tr key={client.id}>
-              <td>{client.name}</td>
-              <td>{client.company ?? "—"}</td>
-              <td>{client.email ?? "—"}</td>
-              <td>
-                {writable ? (
-                  <form method="post" action={`/api/orgs/${membership.organizationId}/clients/${client.id}`}>
-                    <input type="hidden" name="_action" value="delete" />
-                    <button className="btn danger" type="submit" aria-label={`Delete ${client.name}`}>
-                      Delete
-                    </button>
-                  </form>
-                ) : null}
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {clients.length === 0 ? (
+              <tr>
+                <td colSpan={4}>No clients yet.</td>
+              </tr>
+            ) : null}
+            {clients.map((client) => (
+              <tr key={client.id}>
+                <td>{client.name}</td>
+                <td>{client.company ?? "—"}</td>
+                <td>{client.email ?? "—"}</td>
+                <td>
+                  {writable ? (
+                    <form method="post" action={`/api/orgs/${membership.organizationId}/clients/${client.id}`}>
+                      <input type="hidden" name="_action" value="delete" />
+                      <button className="btn danger" type="submit" aria-label={`Delete ${client.name}`}>
+                        Delete
+                      </button>
+                    </form>
+                  ) : null}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </>
   );
 }

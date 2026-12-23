@@ -7,6 +7,8 @@ import { prisma } from "@/lib/db";
 import { formatDate } from "@/domain/labels";
 import { workspaceStats } from "@/server/usage";
 
+export const metadata = { title: "Overview" };
+
 export default async function OverviewPage({
   searchParams,
 }: {
