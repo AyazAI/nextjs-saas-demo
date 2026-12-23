@@ -7,6 +7,8 @@ import { listClients } from "@/server/clients";
 import { listInvoices } from "@/server/invoices";
 import Link from "next/link";
 
+export const metadata = { title: "Invoices" };
+
 export default async function InvoicesPage({
   searchParams,
 }: {
@@ -73,37 +75,39 @@ export default async function InvoicesPage({
       ) : (
         <p>Members can view invoices. Owners and admins can create them.</p>
       )}
-      <table className="table">
-        <thead>
-          <tr>
-            <th>Number</th>
-            <th>Client</th>
-            <th>Status</th>
-            <th>Total</th>
-          </tr>
-        </thead>
-        <tbody>
-          {invoices.length === 0 ? (
+      <div className="table-scroll" role="region" aria-label="Invoices table" tabIndex={0}>
+        <table className="table">
+          <thead>
             <tr>
-              <td colSpan={4}>No invoices yet.</td>
+              <th>Number</th>
+              <th>Client</th>
+              <th>Status</th>
+              <th>Total</th>
             </tr>
-          ) : null}
-          {invoices.map((invoice) => (
-            <tr key={invoice.id}>
-              <td>
-                <Link href={`/app/invoices/${invoice.id}`}>{invoice.number}</Link>
-              </td>
-              <td>{invoice.client.name}</td>
-              <td>
-                <span className={`pill ${invoice.status.toLowerCase()}`}>
-                  {INVOICE_STATUS_LABEL[invoice.status]}
-                </span>
-              </td>
-              <td>{formatUsd(invoiceTotalCents(invoice.lines))}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {invoices.length === 0 ? (
+              <tr>
+                <td colSpan={4}>No invoices yet.</td>
+              </tr>
+            ) : null}
+            {invoices.map((invoice) => (
+              <tr key={invoice.id}>
+                <td>
+                  <Link href={`/app/invoices/${invoice.id}`}>{invoice.number}</Link>
+                </td>
+                <td>{invoice.client.name}</td>
+                <td>
+                  <span className={`pill ${invoice.status.toLowerCase()}`}>
+                    {INVOICE_STATUS_LABEL[invoice.status]}
+                  </span>
+                </td>
+                <td>{formatUsd(invoiceTotalCents(invoice.lines))}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </>
   );
 }

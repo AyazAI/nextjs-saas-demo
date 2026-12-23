@@ -13,6 +13,8 @@ const ROWS: Array<{ resource: LimitResource; label: string }> = [
   { resource: "invoices", label: "Invoices, excluding void" },
 ];
 
+export const metadata = { title: "Billing" };
+
 export default async function BillingPage({
   searchParams,
 }: {
@@ -47,26 +49,28 @@ export default async function BillingPage({
           The Stripe subscription is past due. Pro limits stay until the subscription is canceled.
         </p>
       ) : null}
-      <table className="table">
-        <thead>
-          <tr>
-            <th>Limit</th>
-            <th>Used</th>
-            <th>Free</th>
-            <th>Pro</th>
-          </tr>
-        </thead>
-        <tbody>
-          {ROWS.map((row) => (
-            <tr key={row.resource}>
-              <td>{row.label}</td>
-              <td>{usage[row.resource]}</td>
-              <td>{PLAN_LIMITS.FREE[row.resource]}</td>
-              <td>{PLAN_LIMITS.PRO[row.resource]}</td>
+      <div className="table-scroll" role="region" aria-label="Plan limits table" tabIndex={0}>
+        <table className="table">
+          <thead>
+            <tr>
+              <th>Limit</th>
+              <th>Used</th>
+              <th>Free</th>
+              <th>Pro</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {ROWS.map((row) => (
+              <tr key={row.resource}>
+                <td>{row.label}</td>
+                <td>{usage[row.resource]}</td>
+                <td>{PLAN_LIMITS.FREE[row.resource]}</td>
+                <td>{PLAN_LIMITS.PRO[row.resource]}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
       {!owner ? <p>Only an owner can change the plan.</p> : null}
       {owner && mode === "mock" ? (
         <section className="card stack">

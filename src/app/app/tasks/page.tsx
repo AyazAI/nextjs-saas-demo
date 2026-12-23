@@ -6,6 +6,8 @@ import { listClients } from "@/server/clients";
 import { listMembers } from "@/server/members";
 import { listTasks } from "@/server/tasks";
 
+export const metadata = { title: "Tasks" };
+
 export default async function TasksPage({
   searchParams,
 }: {

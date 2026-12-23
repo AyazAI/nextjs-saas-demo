@@ -6,6 +6,8 @@ import { listMembers } from "@/server/members";
 
 const ROLE_OPTIONS: Role[] = ["OWNER", "ADMIN", "MEMBER"];
 
+export const metadata = { title: "Members" };
+
 export default async function SettingsPage({
   searchParams,
 }: {
@@ -61,62 +63,64 @@ export default async function SettingsPage({
       ) : (
         <p>Only an owner or admin can change members.</p>
       )}
-      <table className="table">
-        <thead>
-          <tr>
-            <th>Person</th>
-            <th>Role</th>
-            <th></th>
-          </tr>
-        </thead>
-        <tbody>
-          {members.map((member) => {
-            const locked =
-              !can(membership.role, "member:update") ||
-              (membership.role === "ADMIN" && member.role === "OWNER") ||
-              (member.role === "OWNER" && ownerCount < 2);
-            return (
-              <tr key={member.id}>
-                <td>
-                  <strong>{member.user.name}</strong>
-                  <div className="muted">{member.user.email}</div>
-                </td>
-                <td>
-                  {locked ? (
-                    ROLE_LABEL[member.role]
-                  ) : (
-                    <form method="post" action={`/api/orgs/${membership.organizationId}/members/${member.id}`}>
-                      <label>
-                        Role for {member.user.name}
-                        <select name="role" defaultValue={member.role}>
-                          {(membership.role === "OWNER" ? ROLE_OPTIONS : inviteRoles).map((role) => (
-                            <option key={role} value={role}>
-                              {ROLE_LABEL[role]}
-                            </option>
-                          ))}
-                        </select>
-                      </label>
-                      <button className="btn" type="submit">
-                        Save role
-                      </button>
-                    </form>
-                  )}
-                </td>
-                <td>
-                  {can(membership.role, "member:update") && !locked ? (
-                    <form method="post" action={`/api/orgs/${membership.organizationId}/members/${member.id}`}>
-                      <input type="hidden" name="_action" value="delete" />
-                      <button className="btn danger" type="submit" aria-label={`Remove ${member.user.name}`}>
-                        Remove
-                      </button>
-                    </form>
-                  ) : null}
-                </td>
-              </tr>
-            );
-          })}
-        </tbody>
-      </table>
+      <div className="table-scroll" role="region" aria-label="Members table" tabIndex={0}>
+        <table className="table">
+          <thead>
+            <tr>
+              <th>Person</th>
+              <th>Role</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {members.map((member) => {
+              const locked =
+                !can(membership.role, "member:update") ||
+                (membership.role === "ADMIN" && member.role === "OWNER") ||
+                (member.role === "OWNER" && ownerCount < 2);
+              return (
+                <tr key={member.id}>
+                  <td>
+                    <strong>{member.user.name}</strong>
+                    <div className="muted">{member.user.email}</div>
+                  </td>
+                  <td>
+                    {locked ? (
+                      ROLE_LABEL[member.role]
+                    ) : (
+                      <form method="post" action={`/api/orgs/${membership.organizationId}/members/${member.id}`}>
+                        <label>
+                          Role for {member.user.name}
+                          <select name="role" defaultValue={member.role}>
+                            {(membership.role === "OWNER" ? ROLE_OPTIONS : inviteRoles).map((role) => (
+                              <option key={role} value={role}>
+                                {ROLE_LABEL[role]}
+                              </option>
+                            ))}
+                          </select>
+                        </label>
+                        <button className="btn" type="submit">
+                          Save role
+                        </button>
+                      </form>
+                    )}
+                  </td>
+                  <td>
+                    {can(membership.role, "member:update") && !locked ? (
+                      <form method="post" action={`/api/orgs/${membership.organizationId}/members/${member.id}`}>
+                        <input type="hidden" name="_action" value="delete" />
+                        <button className="btn danger" type="submit" aria-label={`Remove ${member.user.name}`}>
+                          Remove
+                        </button>
+                      </form>
+                    ) : null}
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
       {can(membership.role, "org:delete") ? (
         <form className="card stack danger-zone" method="post" action={`/api/orgs/${membership.organizationId}`}>
           <h2>Delete workspace</h2>
